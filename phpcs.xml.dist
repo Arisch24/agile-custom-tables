@@ -11,6 +11,7 @@
 	<exclude-pattern>*/build/*</exclude-pattern>
 	<exclude-pattern>*/dist/*</exclude-pattern>
 	<exclude-pattern>*/tests/*</exclude-pattern>
+	<exclude-pattern>*/reference/*</exclude-pattern>
 
 	<rule ref="WordPress-Extra">
 		<!-- PSR-4: class files are named after their class (includes/Plugin.php). -->
