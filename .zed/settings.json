@@ -1,0 +1,12 @@
+{
+  "languages": {
+    "PHP": {
+      "formatter": {
+        "external": {
+          "command": "/home/arisch/projects/plugin-dev-wp/wp-content/plugins/agile-custom-tables/bin/zed-phpcbf.sh",
+          "arguments": ["{buffer_path}"]
+        }
+      }
+    }
+  }
+}
