@@ -21,3 +21,5 @@ Work on a feature branch and ask the user before opening a pull request, then op
 ## Free and Pro
 
 This plugin stays fully functional: WordPress.org forbids locked features, quotas and trial limits.
+
+The Free and Pro split follows ACF; `ROADMAP.md` lists planned work and where each feature goes. `reference/custom-tables`, when present, is a local clone of another GPL custom-tables plugin (Joomla), kept only for reference and ignored by git.

@@ -1,6 +1,11 @@
 # Roadmap
 
-Work planned after the MVP. The split follows ACF: Free covers building and storing content in full, Pro adds a separate add-on that extends this plugin through actions and filters. Free never locks or limits anything.
+Work left after the MVP. The split follows ACF: Free covers building and storing content in full, Pro adds a separate add-on that extends this plugin through actions and filters. Free never locks or limits anything.
+
+## Before the first WordPress.org release
+
+- Run Plugin Check and fix what it reports.
+- Listing assets: screenshots for `readme.txt`, banner and icon. They go to the plugin's SVN repo after approval, not into the ZIP.
 
 ## Free
 
