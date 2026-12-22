@@ -32,8 +32,12 @@ const accounts = {
 	},
 };
 
+// CI has no DDEV and sets WP_COMMAND to a plain WP-CLI call.
+const [ wpBin, ...wpArgs ] = ( process.env.WP_COMMAND || 'ddev wp' ).split(
+	' '
+);
 const wp = ( ...args ) =>
-	execFileSync( 'ddev', [ 'wp', ...args ], {
+	execFileSync( wpBin, [ ...wpArgs, ...args ], {
 		cwd: root,
 		encoding: 'utf8',
 		stdio: [ 'ignore', 'pipe', 'pipe' ],

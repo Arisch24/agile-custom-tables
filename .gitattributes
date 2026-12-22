@@ -17,3 +17,11 @@
 /eslint.config.cjs export-ignore
 /AGENTS.md export-ignore
 /CLAUDE.md export-ignore
+/.github export-ignore
+/.zed export-ignore
+/phpstan.neon.dist export-ignore
+/README.md export-ignore
+/CONTRIBUTING.md export-ignore
+/SECURITY.md export-ignore
+/ROADMAP.md export-ignore
+/coding_standards.md export-ignore
