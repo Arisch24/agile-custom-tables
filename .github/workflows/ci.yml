@@ -137,6 +137,17 @@ jobs:
           name: agile-custom-tables
           path: dist/unzipped
           retention-days: 14
+      # preview.yml publishes this one; the name and layout are what it expects.
+      - if: ${{ github.event_name == 'pull_request' }}
+        run: |
+          mkdir -p dist/preview/zips
+          cp dist/agile-custom-tables-*.zip dist/preview/zips/agile-custom-tables.zip
+      - if: ${{ github.event_name == 'pull_request' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: wp-playground-preview-pr${{ github.event.pull_request.number }}-${{ github.event.pull_request.head.sha }}
+          path: dist/preview
+          retention-days: 1
       - uses: WordPress/plugin-check-action@10857da14b6c2246d15402b3e69f777edcf8c12e # v1.1.9
         with:
           build-dir: dist/unzipped/agile-custom-tables
