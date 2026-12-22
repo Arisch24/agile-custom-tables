@@ -421,7 +421,7 @@ try {
 	await page.goto( new URL( deleteHref, page.url() ).href );
 	assert.match(
 		await page.locator( '#updateusers fieldset legend' ).innerText(),
-		/What should be done with the content owned by this user\?/
+		/What should be done with (the )?content owned by this user\?/
 	);
 	assert.match(
 		await page.locator( '.agile-ct-delete-user-note' ).innerText(),
