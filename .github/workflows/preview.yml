@@ -1,0 +1,40 @@
+name: Playground preview
+
+# After CI passes on a pull request, add a button to its description that opens
+# the built plugin in WordPress Playground. This runs from the default branch
+# with write access, and never checks out or runs the pull request's code.
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+
+permissions: {}
+
+jobs:
+  preview:
+    # The ZIP becomes publicly downloadable from this repo, so forks are left out.
+    if: >-
+      github.event.workflow_run.event == 'pull_request' &&
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.head_repository.full_name == github.repository &&
+      github.event.workflow_run.actor.login != 'dependabot[bot]'
+    permissions:
+      contents: write
+      pull-requests: write
+    uses: WordPress/action-wp-playground-pr-preview/.github/workflows/preview-publish.yml@1b15093d61b5e98cdfeb31466f34ade495762cd7 # v4.0.0
+    with:
+      artifacts-to-keep: '1'
+      blueprint: |
+        {
+          "$schema": "https://playground.wordpress.net/blueprint-schema.json",
+          "preferredVersions": { "php": "8.4", "wp": "latest" },
+          "landingPage": "/wp-admin/admin.php?page=agile-ct-types",
+          "steps": [
+            { "step": "login", "username": "admin" },
+            {
+              "step": "installPlugin",
+              "pluginData": { "resource": "url", "url": "{{ARTIFACT_URL:agile-custom-tables}}" },
+              "options": { "activate": true }
+            }
+          ]
+        }

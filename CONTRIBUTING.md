@@ -32,4 +32,12 @@ The tests create and remove their own users and `zz_test_` content types. Run th
 - `staging` collects Dependabot's updates. Once they pass there, a pull request brings `staging` into `main`; merge it with a merge commit so the branches do not drift apart.
 - Commit messages follow [Conventional Commits](https://www.conventionalcommits.org/), for example `fix: keep the sort order when searching`.
 
+- Claude reviews each pull request once. Comment `@claude` with a question or a request for another look; it answers people with write access.
+- When CI passes, a button in the pull request's description opens that version in WordPress Playground. Playground uses SQLite, so CI's MySQL results are the ones that count.
+
+## Releasing
+
+1. In a pull request, set the new version in `agile-custom-tables.php` and as the stable tag in `readme.txt`, and add a changelog entry there. `bin/check-release.sh 0.2.0` checks all three.
+2. After merging, tag that commit on `main` and push the tag: `git tag v0.2.0 && git push origin v0.2.0`. The Release workflow builds the ZIP and publishes a GitHub release.
+
 Rules for PHP, SQL and naming are in [coding_standards.md](coding_standards.md).
