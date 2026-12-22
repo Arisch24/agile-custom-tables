@@ -21,7 +21,7 @@ CI runs all of these on every pull request:
 | `composer analyse` (in DDEV) | PHPStan |
 | `npm run lint:js`, `npm run lint:css` | JavaScript and CSS |
 | `npm test` | PHP checks inside WordPress |
-| `WP_URL=https://your-site.ddev.site npm run check:admin` | Admin screens in a real browser; run `npx playwright install chromium` once first |
+| `WP_URL=https://your-site.ddev.site npm run check:admin` | Admin screens in a real browser; run `node node_modules/playwright/cli.js install chromium` once first |
 | `npm run release` | Builds the installable ZIP into `dist/` |
 
 The tests create and remove their own users and `zz_test_` content types. Run them on a development site only.
