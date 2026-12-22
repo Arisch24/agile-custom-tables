@@ -32,8 +32,12 @@ const accounts = {
 	},
 };
 
+// CI has no DDEV and sets WP_COMMAND to a plain WP-CLI call.
+const [ wpBin, ...wpArgs ] = ( process.env.WP_COMMAND || 'ddev wp' ).split(
+	' '
+);
 const wp = ( ...args ) =>
-	execFileSync( 'ddev', [ 'wp', ...args ], {
+	execFileSync( wpBin, [ ...wpArgs, ...args ], {
 		cwd: root,
 		encoding: 'utf8',
 		stdio: [ 'ignore', 'pipe', 'pipe' ],
@@ -417,7 +421,7 @@ try {
 	await page.goto( new URL( deleteHref, page.url() ).href );
 	assert.match(
 		await page.locator( '#updateusers fieldset legend' ).innerText(),
-		/What should be done with the content owned by this user\?/
+		/What should be done with (the )?content owned by this user\?/
 	);
 	assert.match(
 		await page.locator( '.agile-ct-delete-user-note' ).innerText(),

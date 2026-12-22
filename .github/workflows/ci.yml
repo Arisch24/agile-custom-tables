@@ -1,0 +1,153 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main, staging]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  lint:
+    name: Lint and static analysis
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # 2.41.0
+        with:
+          php-version: '8.4'
+          coverage: none
+      - uses: ramsey/composer-install@65e4f84970763564f46a70b8a54b90d033b3bdda # 4.0.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - run: composer validate
+      - run: composer lint
+        if: ${{ !cancelled() }}
+      - run: composer analyse
+        if: ${{ !cancelled() }}
+      - run: npm run lint:js
+        if: ${{ !cancelled() }}
+      - run: npm run lint:css
+        if: ${{ !cancelled() }}
+
+  semgrep:
+    name: Semgrep
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    container: semgrep/semgrep:1.190.0
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: semgrep scan --error --metrics=off --config p/php --config p/javascript --config p/github-actions
+
+  test:
+    name: Tests (PHP ${{ matrix.php }}, WordPress ${{ matrix.wp }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # The oldest versions in the plugin header, and current ones.
+          - { php: '7.4', wp: '6.6' }
+          - { php: '8.4', wp: latest }
+    env:
+      WP_PATH: /tmp/wordpress
+      WP_URL: http://127.0.0.1:8080
+      WP_COMMAND: wp --path=/tmp/wordpress
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # 2.41.0
+        with:
+          php-version: ${{ matrix.php }}
+          extensions: mysqli
+          coverage: none
+          tools: wp-cli
+      - run: composer install --no-dev --no-interaction --no-progress
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - run: npm run build
+      # Not `npx playwright`: that runs the newer copy inside @wordpress/scripts.
+      - run: node node_modules/playwright/cli.js install --with-deps chromium
+      - name: Install WordPress with the plugin
+        env:
+          WP_VERSION: ${{ matrix.wp }}
+        run: |
+          sudo systemctl start mysql
+          wp core download --path="$WP_PATH" --version="$WP_VERSION"
+          cd "$WP_PATH"
+          wp config create --dbname=wordpress --dbuser=root --dbpass=root --dbhost=127.0.0.1 --skip-check
+          wp config set WP_DEBUG true --raw
+          wp db create
+          wp core install --url="$WP_URL" --title=CI --admin_user=ci --admin_email=ci@example.invalid --skip-email
+          # Not a symlink: `wp server` does not serve assets through one.
+          mkdir wp-content/plugins/agile-custom-tables
+          sudo mount --bind "$GITHUB_WORKSPACE" wp-content/plugins/agile-custom-tables
+          wp plugin activate agile-custom-tables
+      - name: PHP checks
+        run: wp --path="$WP_PATH" eval-file "$WP_PATH/wp-content/plugins/agile-custom-tables/tests/php/run.php"
+      - name: Browser checks
+        if: ${{ !cancelled() }}
+        env:
+          PHP_CLI_SERVER_WORKERS: '4'
+        run: |
+          wp server --path="$WP_PATH" --host=127.0.0.1 --port=8080 > /tmp/wp-server.log 2>&1 &
+          curl --silent --output /dev/null --retry 20 --retry-connrefused --retry-delay 1 "$WP_URL/wp-login.php"
+          npm run check:admin || { tail -n 50 /tmp/wp-server.log; exit 1; }
+
+  package:
+    name: Release ZIP and Plugin Check
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # 2.41.0
+        with:
+          php-version: '8.4'
+          coverage: none
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - run: npm run release
+      - run: unzip -q dist/agile-custom-tables-*.zip -d dist/unzipped
+      # Uploading the folder gives a download that installs as is in wp-admin.
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: agile-custom-tables
+          path: dist/unzipped
+          retention-days: 14
+      - uses: WordPress/plugin-check-action@10857da14b6c2246d15402b3e69f777edcf8c12e # v1.1.9
+        with:
+          build-dir: dist/unzipped/agile-custom-tables
+
+  # The one check branch protection requires, so jobs can change freely.
+  ci:
+    name: CI passed
+    if: ${{ always() }}
+    needs: [lint, semgrep, test, package]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 2
+    steps:
+      - if: ${{ contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled') || contains(needs.*.result, 'skipped') }}
+        run: exit 1

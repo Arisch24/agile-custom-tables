@@ -242,14 +242,15 @@ final class Registry {
 		$table   = self::table( $type['slug'] );
 		$charset = $wpdb->get_charset_collate();
 
+		// Lowercase types: older dbDelta() versions ALTER a column over case alone.
 		$cols   = array();
-		$cols[] = '`id` BIGINT(20) UNSIGNED NOT NULL AUTO_INCREMENT';
+		$cols[] = '`id` bigint(20) unsigned NOT NULL AUTO_INCREMENT';
 		foreach ( $type['fields'] as $field ) {
 			$cols[] = '`' . $field['key'] . '` ' . self::column_sql( $field['type'] );
 		}
-		$cols[] = '`created_by` BIGINT(20) UNSIGNED NULL';
-		$cols[] = '`created_at` DATETIME NULL';
-		$cols[] = '`updated_at` DATETIME NULL';
+		$cols[] = '`created_by` bigint(20) unsigned NULL';
+		$cols[] = '`created_at` datetime NULL';
+		$cols[] = '`updated_at` datetime NULL';
 		$cols[] = 'PRIMARY KEY  (`id`)';
 		$cols[] = 'KEY created_by (created_by)';
 
@@ -319,19 +320,19 @@ final class Registry {
 	private static function column_sql( string $type ): string {
 		switch ( $type ) {
 			case 'textarea':
-				return 'LONGTEXT NULL';
+				return 'longtext NULL';
 			case 'number':
-				return 'DOUBLE NULL';
+				return 'double NULL';
 			case 'date':
-				return 'DATE NULL';
+				return 'date NULL';
 			case 'checkbox':
-				return 'TINYINT(1) NOT NULL DEFAULT 0';
+				return 'tinyint(1) NOT NULL DEFAULT 0';
 			case 'email':
 			case 'url':
 			case 'select':
 			case 'text':
 			default:
-				return 'VARCHAR(255) NULL';
+				return 'varchar(255) NULL';
 		}
 	}
 }

@@ -41,8 +41,13 @@ cp -R \
 	"$PLUGIN_DIR/composer.lock" \
 	"$STAGING_ROOT/$SLUG/"
 
-ddev exec -d "$CONTAINER_STAGING" \
-	"COMPOSER_ROOT_VERSION=$VERSION composer install --no-dev --optimize-autoloader --no-interaction --no-progress --quiet"
+COMPOSER_INSTALL="COMPOSER_ROOT_VERSION=$VERSION composer install --no-dev --optimize-autoloader --no-interaction --no-progress --quiet"
+if command -v ddev > /dev/null; then
+	ddev exec -d "$CONTAINER_STAGING" "$COMPOSER_INSTALL"
+else
+	# CI has PHP and Composer on the runner.
+	(cd "$STAGING_ROOT/$SLUG" && env $COMPOSER_INSTALL)
+fi
 rm -- "$STAGING_ROOT/$SLUG/composer.json" "$STAGING_ROOT/$SLUG/composer.lock"
 
 rm -f -- "$OUTPUT"

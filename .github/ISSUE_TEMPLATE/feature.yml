@@ -1,0 +1,17 @@
+name: Feature request
+description: Suggest something new
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: Planned work is in [ROADMAP.md](https://github.com/Arisch24/agile-custom-tables/blob/main/ROADMAP.md).
+  - type: textarea
+    id: problem
+    attributes:
+      label: What are you trying to do?
+    validations: { required: true }
+  - type: textarea
+    id: idea
+    attributes:
+      label: What would help?
+    validations: { required: true }

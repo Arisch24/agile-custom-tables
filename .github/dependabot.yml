@@ -1,0 +1,31 @@
+# Version updates only, into `staging`. GitHub sends security-update pull
+# requests to the default branch whatever is set here, so those stay off;
+# Dependabot alerts still report vulnerable packages.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    target-branch: staging
+    schedule: { interval: weekly }
+    cooldown: { default-days: 7 }
+    commit-message: { prefix: chore, include: scope }
+    groups:
+      npm: { patterns: ['*'], update-types: [minor, patch] }
+
+  - package-ecosystem: composer
+    directory: /
+    target-branch: staging
+    schedule: { interval: weekly }
+    cooldown: { default-days: 7 }
+    commit-message: { prefix: chore, include: scope }
+    groups:
+      composer: { patterns: ['*'], update-types: [minor, patch] }
+
+  - package-ecosystem: github-actions
+    directory: /
+    target-branch: staging
+    schedule: { interval: weekly }
+    cooldown: { default-days: 7 }
+    commit-message: { prefix: ci }
+    groups:
+      actions: { patterns: ['*'] }

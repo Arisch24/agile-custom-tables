@@ -1,0 +1,35 @@
+name: Bug report
+description: Something does not work as it should
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: Include what you expected instead, and any error message.
+    validations: { required: true }
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Go to ...
+        2. Click ...
+    validations: { required: true }
+  - type: input
+    id: plugin
+    attributes: { label: Plugin version }
+    validations: { required: true }
+  - type: input
+    id: wordpress
+    attributes: { label: WordPress version }
+    validations: { required: true }
+  - type: input
+    id: php
+    attributes: { label: PHP version }
+    validations: { required: true }
+  - type: textarea
+    id: other
+    attributes:
+      label: Anything else?
+      description: Other active plugins, multisite, database version, screenshots. Remove private data first.
