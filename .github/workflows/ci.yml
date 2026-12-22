@@ -97,10 +97,12 @@ jobs:
           wp config set WP_DEBUG true --raw
           wp db create
           wp core install --url="$WP_URL" --title=CI --admin_user=ci --admin_email=ci@example.invalid --skip-email
-          ln -s "$GITHUB_WORKSPACE" wp-content/plugins/agile-custom-tables
+          # Not a symlink: `wp server` does not serve assets through one.
+          mkdir wp-content/plugins/agile-custom-tables
+          sudo mount --bind "$GITHUB_WORKSPACE" wp-content/plugins/agile-custom-tables
           wp plugin activate agile-custom-tables
       - name: PHP checks
-        run: wp --path="$WP_PATH" eval-file tests/php/run.php
+        run: wp --path="$WP_PATH" eval-file "$WP_PATH/wp-content/plugins/agile-custom-tables/tests/php/run.php"
       - name: Browser checks
         if: ${{ !cancelled() }}
         env:
