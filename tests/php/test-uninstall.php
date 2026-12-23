@@ -31,6 +31,7 @@ if ( $agile_ct_own_tables || $agile_ct_own_types ) {
 
 $agile_ct_saved_settings = get_option( Settings::OPTION, null );
 $agile_ct_saved_types    = get_option( Registry::OPTION, null );
+$agile_ct_saved_version  = get_option( Registry::DB_VERSION_OPTION, null );
 $agile_ct_uninstall      = static function (): void {
 	if ( ! defined( 'WP_UNINSTALL_PLUGIN' ) ) {
 		define( 'WP_UNINSTALL_PLUGIN', 'agile-custom-tables/agile-custom-tables.php' );
@@ -48,20 +49,22 @@ try {
 	agile_ct_check( 'uninstall keeps data unless opted in', agile_ct_table_exists( Registry::table( 'zz_test_keep' ) ) && null !== Registry::get( 'zz_test_keep' ) );
 
 	update_option( Settings::OPTION, array( 'delete_data_on_uninstall' => true ), false );
+	update_option( Registry::DB_VERSION_OPTION, Registry::DB_VERSION );
 	set_transient( 'agile_ct_notice_0', array( 'success', 'x' ), 60 );
 	$agile_ct_uninstall();
 	wp_cache_flush(); // Options were removed with direct queries.
 	agile_ct_check( 'opted-in uninstall drops type tables', ! agile_ct_table_exists( Registry::table( 'zz_test_keep' ) ) );
 	agile_ct_check( 'opted-in uninstall drops tables of deleted types', ! agile_ct_table_exists( Registry::table( 'zz_test_orphan' ) ) );
-	agile_ct_check( 'opted-in uninstall deletes options', false === get_option( Registry::OPTION ) && false === get_option( Settings::OPTION ) );
+	agile_ct_check( 'opted-in uninstall deletes options', false === get_option( Registry::OPTION ) && false === get_option( Settings::OPTION ) && false === get_option( Registry::DB_VERSION_OPTION ) );
 	agile_ct_check(
 		'opted-in uninstall deletes transients',
 		0 === (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM {$wpdb->options} WHERE option_name LIKE %s", '%' . $wpdb->esc_like( '_transient_agile_ct_' ) . '%' ) )
 	);
 } finally {
 	foreach ( array(
-		Settings::OPTION => $agile_ct_saved_settings,
-		Registry::OPTION => $agile_ct_saved_types,
+		Settings::OPTION            => $agile_ct_saved_settings,
+		Registry::OPTION            => $agile_ct_saved_types,
+		Registry::DB_VERSION_OPTION => $agile_ct_saved_version,
 	) as $agile_ct_option => $agile_ct_value ) {
 		if ( null === $agile_ct_value ) {
 			delete_option( $agile_ct_option );
