@@ -30,6 +30,7 @@ $agile_ct_uninstall_site = static function (): void {
 
 	delete_option( 'agile_ct_types' );
 	delete_option( 'agile_ct_settings' );
+	delete_option( 'agile_ct_db_version' );
 	$wpdb->query( // phpcs:ignore WordPress.DB.DirectDatabaseQuery
 		$wpdb->prepare(
 			"DELETE FROM {$wpdb->options} WHERE option_name LIKE %s OR option_name LIKE %s",

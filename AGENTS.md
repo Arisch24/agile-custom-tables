@@ -8,7 +8,7 @@ Before writing or reviewing PHP, SQL or naming, read `coding_standards.md`.
 
 ## Git
 
-Work on a feature branch and ask the user before opening a pull request, then open it with `gh pr create`; commit to `main` only when the user asks for it in that session. This repo's local git config sets a GitHub noreply address as the commit email so the user's personal email stays out of the public history; keep it.
+Every change goes through `staging`: branch from `staging`, ask the user before opening a pull request, then open it with `gh pr create --base staging` (without `--base` it targets `main`). `main` holds released code and only takes pull requests from `staging`. Commit straight to either branch only when the user asks for it in that session. This repo's local git config sets a GitHub noreply address as the commit email so the user's personal email stays out of the public history; keep it.
 
 ## Architecture
 

@@ -9,7 +9,6 @@ Work left after the MVP. The split follows ACF: Free covers building and storing
 
 ## Free
 
-- **Database upgrades on plugin update.** Store a schema version and re-run table creation when it changes. WordPress does not run activation on update, so this is needed before the first release that changes a table.
 - **Extension hooks for Pro.** Actions and filters for field types, list columns, entry save and the type builder, so the add-on never patches Free.
 - **Relationships between types.**
 - **File field.**
