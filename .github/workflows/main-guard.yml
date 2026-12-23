@@ -2,8 +2,10 @@ name: Main guard
 
 # main only takes pull requests from staging. Its ruleset requires this check.
 # "edited" covers a pull request whose base branch is changed to main later.
+# pull_request_target runs the version on main, so a pull request cannot edit
+# its own guard. Never check out or run the pull request's code here.
 on:
-  pull_request:
+  pull_request_target:
     branches: [main]
     types: [opened, reopened, synchronize, edited]
 
@@ -15,7 +17,12 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 2
     steps:
-      - if: ${{ github.head_ref != 'staging' || github.event.pull_request.head.repo.full_name != github.repository }}
+      # In the shell, because GitHub expressions compare without case.
+      - env:
+          HEAD: ${{ github.event.pull_request.head.repo.full_name }}:${{ github.head_ref }}
+          ALLOWED: ${{ github.repository }}:staging
         run: |
-          echo "::error::Pull requests go into staging. Change this one's base branch to staging."
-          exit 1
+          if [ "$HEAD" != "$ALLOWED" ]; then
+            echo "::error::Pull requests go into staging. Change this one's base branch to staging."
+            exit 1
+          fi
