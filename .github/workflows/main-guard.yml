@@ -1,0 +1,21 @@
+name: Main guard
+
+# main only takes pull requests from staging. Its ruleset requires this check.
+# "edited" covers a pull request whose base branch is changed to main later.
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, reopened, synchronize, edited]
+
+permissions: {}
+
+jobs:
+  guard:
+    name: Comes from staging
+    runs-on: ubuntu-24.04
+    timeout-minutes: 2
+    steps:
+      - if: ${{ github.head_ref != 'staging' || github.event.pull_request.head.repo.full_name != github.repository }}
+        run: |
+          echo "::error::Pull requests go into staging. Change this one's base branch to staging."
+          exit 1
