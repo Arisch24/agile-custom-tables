@@ -31,7 +31,13 @@ jobs:
           node-version: '22'
           cache: npm
       - run: npm ci --no-audit --no-fund
+      - name: Block dependencies with known vulnerabilities
+        if: ${{ github.event_name == 'pull_request' }}
+        uses: actions/dependency-review-action@bbc44d14a204704ccc493733616cd1e93a0321ec # v5.0.1
+        with:
+          fail-on-severity: high
       - run: composer validate
+        if: ${{ !cancelled() }}
       - run: composer lint
         if: ${{ !cancelled() }}
       - run: composer analyse
