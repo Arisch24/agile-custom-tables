@@ -21,7 +21,7 @@
     "@wordpress/i18n": "7.0.0"
   },
   "devDependencies": {
-    "@wordpress/scripts": "37.0.0",
+    "@wordpress/scripts": "37.3.0",
     "playwright": "1.62.1"
   }
 }
