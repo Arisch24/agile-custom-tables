@@ -21,6 +21,17 @@ final class Registry {
 	public const OPTION = 'agile_ct_types';
 
 	/**
+	 * Version of the table layout. Raise it whenever sync_table() or
+	 * column_sql() changes, so existing sites update their tables.
+	 */
+	public const DB_VERSION = 1;
+
+	/**
+	 * Option holding the layout version this site's tables were last synced to.
+	 */
+	public const DB_VERSION_OPTION = 'agile_ct_db_version';
+
+	/**
 	 * Table name prefix, after the site's $wpdb->prefix.
 	 */
 	public const TABLE_PREFIX = 'agile_ct_';
@@ -225,6 +236,20 @@ final class Registry {
 	public static function sync_all_tables(): void {
 		foreach ( self::all() as $type ) {
 			self::sync_table( $type );
+		}
+		// Last, so an interrupted run starts again on the next request.
+		update_option( self::DB_VERSION_OPTION, self::DB_VERSION );
+	}
+
+	/**
+	 * Update the tables after a plugin update that changed their layout.
+	 * WordPress does not run activation hooks on updates.
+	 *
+	 * @return void
+	 */
+	public static function maybe_upgrade(): void {
+		if ( (int) get_option( self::DB_VERSION_OPTION, 0 ) < self::DB_VERSION ) {
+			self::sync_all_tables();
 		}
 	}
 

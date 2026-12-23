@@ -52,6 +52,9 @@ final class Plugin {
 		add_action( 'deleted_user', array( Entries::class, 'reassign_author' ), 10, 2 );
 		add_action( 'remove_user_from_blog', array( Entries::class, 'reassign_on_site_removal' ), 10, 3 );
 
+		// Entries are only edited in wp-admin, so visitors never wait for this.
+		add_action( 'admin_init', array( Registry::class, 'maybe_upgrade' ) );
+
 		( new Settings( $this->dir . 'build/', $this->url . 'build/' ) )->register_hooks();
 
 		if ( is_admin() ) {
