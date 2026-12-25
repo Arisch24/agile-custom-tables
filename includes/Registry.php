@@ -238,8 +238,8 @@ final class Registry {
 		foreach ( self::all() as $type ) {
 			$synced = self::sync_table( $type ) && $synced;
 		}
-		// Only once every table is up to date, so an interrupted or failed run
-		// starts again on the next admin request.
+		// Only once every table is up to date, so maybe_upgrade() retries an
+		// interrupted or failed run.
 		if ( $synced ) {
 			update_option( self::DB_VERSION_OPTION, self::DB_VERSION );
 		}
@@ -252,7 +252,10 @@ final class Registry {
 	 * @return void
 	 */
 	public static function maybe_upgrade(): void {
-		if ( (int) get_option( self::DB_VERSION_OPTION, 0 ) < self::DB_VERSION ) {
+		if ( (int) get_option( self::DB_VERSION_OPTION, 0 ) < self::DB_VERSION && (int) get_transient( 'agile_ct_upgrade_tried' ) !== self::DB_VERSION ) {
+			// Set first, so other requests do not queue behind a slow or failing run.
+			// Holds the version, so a newer layout never waits for an older one.
+			set_transient( 'agile_ct_upgrade_tried', self::DB_VERSION, 5 * MINUTE_IN_SECONDS );
 			self::sync_all_tables();
 		}
 	}
