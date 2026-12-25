@@ -234,11 +234,15 @@ final class Registry {
 	 * @return void
 	 */
 	public static function sync_all_tables(): void {
+		$synced = true;
 		foreach ( self::all() as $type ) {
-			self::sync_table( $type );
+			$synced = self::sync_table( $type ) && $synced;
 		}
-		// Last, so an interrupted run starts again on the next request.
-		update_option( self::DB_VERSION_OPTION, self::DB_VERSION );
+		// Only once every table is up to date, so maybe_upgrade() retries an
+		// interrupted or failed run.
+		if ( $synced ) {
+			update_option( self::DB_VERSION_OPTION, self::DB_VERSION );
+		}
 	}
 
 	/**
@@ -248,7 +252,10 @@ final class Registry {
 	 * @return void
 	 */
 	public static function maybe_upgrade(): void {
-		if ( (int) get_option( self::DB_VERSION_OPTION, 0 ) < self::DB_VERSION ) {
+		if ( (int) get_option( self::DB_VERSION_OPTION, 0 ) < self::DB_VERSION && (int) get_transient( 'agile_ct_upgrade_tried' ) !== self::DB_VERSION ) {
+			// Set first, so other requests do not queue behind a slow or failing run.
+			// Holds the version, so a newer layout never waits for an older one.
+			set_transient( 'agile_ct_upgrade_tried', self::DB_VERSION, 5 * MINUTE_IN_SECONDS );
 			self::sync_all_tables();
 		}
 	}
@@ -258,9 +265,9 @@ final class Registry {
 	 * them, so removing a field from a type is non-destructive.
 	 *
 	 * @param array $type Type definition.
-	 * @return void
+	 * @return bool Whether the table now matches the definition.
 	 */
-	public static function sync_table( array $type ): void {
+	public static function sync_table( array $type ): bool {
 		global $wpdb;
 		require_once ABSPATH . 'wp-admin/includes/upgrade.php';
 
@@ -281,6 +288,9 @@ final class Registry {
 
 		$sql = "CREATE TABLE {$table} (\n" . implode( ",\n", $cols ) . "\n) {$charset};";
 		dbDelta( $sql );
+
+		// dbDelta() ignores failed queries; a dry run lists what is still missing.
+		return array() === dbDelta( $sql, false );
 	}
 
 	/**
