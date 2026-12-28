@@ -10,9 +10,9 @@ Work left after the MVP. The split follows ACF: Free covers building and storing
 ## Free
 
 - **Extension hooks for Pro.** Actions and filters for field types, list columns, entry save and the type builder, so the add-on never patches Free.
-- **Relationships between types.**
-- **File field.**
-- **Repeater field.**
+- **File and Image fields.** Spec: `docs/specs/01-file-and-image-fields.md`.
+- **Relationships between types.** Spec: `docs/specs/02-relationship-field.md`.
+- **Repeater field.** Spec: `docs/specs/03-repeater-field.md`.
 
 ## Pro
 
