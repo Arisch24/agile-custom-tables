@@ -6,8 +6,6 @@ Status: draft, waiting for the owner's review. Free plugin. Build after specs 1 
 
 A site owner can add a group of sub-fields that repeats within an entry, for example an event's schedule with a time, a title and a photo per row.
 
-ACF has this in Pro; the owner decided it belongs in Free here.
-
 ## Behaviour
 
 **Type builder.** New field type "Repeater" with its own list of sub-fields: label, key, type, options and required. Sub-fields can be any of the 8 basic types, File or Image. A repeater needs at least one sub-field. "Required" on the repeater means at least one row.

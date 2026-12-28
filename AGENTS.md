@@ -22,4 +22,6 @@ Every change goes through `staging`: branch from `staging`, ask the user before 
 
 This plugin stays fully functional: WordPress.org forbids locked features, quotas and trial limits.
 
-The Free and Pro split follows ACF; `ROADMAP.md` lists planned work and where each feature goes. `reference/custom-tables`, when present, is a local clone of another GPL custom-tables plugin (Joomla), kept only for reference and ignored by git.
+`ROADMAP.md` lists planned work for this plugin. Plans for a separate Pro add-on live in `private/`, which git ignores and which exists only in the owner's main checkout. This repo is public, so keep Pro features, pricing and open Free-or-Pro questions out of tracked files, commits, pull requests and issues.
+
+`reference/custom-tables`, when present, is a local clone of another GPL custom-tables plugin (Joomla), kept only for reference and ignored by git.
