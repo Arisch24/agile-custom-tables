@@ -16,7 +16,7 @@ A site owner can add a File or Image field to a content type and pick one file p
 
 **Missing files.** If the file was deleted from the Media Library, the form and list show "Missing file". The entry keeps the stored ID until someone removes or replaces it, and the entry can still be saved, even if the field is required.
 
-**People who can't upload.** Someone who may edit entries but lacks `upload_files` sees the current file without buttons. Saving keeps it.
+**People who can't upload.** Someone who may edit entries but lacks `upload_files` sees the current file without buttons. Saving keeps it. "Required" is not enforced for them, since they couldn't fill the field in.
 
 ## Data
 
@@ -36,7 +36,7 @@ A site owner can add a File or Image field to a content type and pick one file p
 ## Existing code that has to change
 
 - **Type change guard.** `Registry::column_base_type()` keeps only the text before the first space, so it returns `bigint(20)` while the database reports `bigint(20) unsigned`. Every later save of a type with one of these fields would be refused. MySQL 8 also leaves out the width (`bigint unsigned`). Compare types without integer widths but with `unsigned`.
-- **List columns.** The first field holds the edit link and row actions. Skip File and Image when choosing it, and use the ID column if nothing else is left.
+- **List columns.** The first field holds the edit link and row actions. Skip File and Image when choosing it, and use the ID column if nothing else is left. `column_default()` returns early for `id`, so add the edit link there too.
 - **Sorting.** Leave both types out of `Entries::sortable_columns()` and the list's sortable headers.
 - **Speed.** Load all attachments on a list page in one go (`_prime_post_caches()`), not one by one.
 
@@ -47,7 +47,8 @@ A site owner can add a File or Image field to a content type and pick one file p
 - An entry whose file was deleted can still be saved and keeps its ID.
 - A type with both fields can be saved twice, against `bigint(20) unsigned` and `bigint unsigned`.
 - Number to File, and Text to Image, are refused.
-- Someone without `upload_files` can't change the file by sending a crafted request.
+- Someone without `upload_files` can't change the file by sending a crafted request, and can save a new entry whose File field is required.
+- A type with only File and Image fields has a working edit link and row actions in the ID column.
 - Browser: pick an image, save, see the thumbnail in the list, remove it. Trigger a validation error and check that the picked file is still selected.
 
 ## Not included

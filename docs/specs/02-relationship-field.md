@@ -8,15 +8,15 @@ A site owner can link entries of one content type to entries of another, for exa
 
 ## Behaviour
 
-**Type builder.** New field type "Relationship" with two settings: the content type it links to (its own type is allowed) and "Allow several entries". "Required" means at least one link.
+**Type builder.** New field type "Relationship" with two settings: the content type it links to (its own type is allowed) and "Allow several entries". "Required" means at least one link, with the exceptions under Saving.
 
 **Entry form.** A search box that suggests matching entries as you type. Picked entries appear below it with a remove button; with several allowed, their order is kept and can be changed with up and down buttons. Use WordPress's bundled `jquery-ui-autocomplete`, which handles the keyboard and screen readers.
 
 **Names.** An entry is shown by its first Text field that has a value, or `#ID` if there is none.
 
-**Entry list.** Shows the linked names, linked to their edit screens when the person may edit them. Not sortable or searchable.
+**Entry list.** Shows the linked names, linked to their edit screens when the person may edit them. Not sortable or searchable. Never the column with the edit link and row actions; skip it as spec 1 does for File and Image.
 
-**Deleting an entry.** Never blocked. Links to and from that entry are removed; the entries on the other side stay, even if the field is required there.
+**Deleting an entry.** Never blocked. Links to and from that entry are removed; the entries on the other side stay, even if the field is required there. The next save of such an entry asks for a new link.
 
 **Deleting a content type.** Its table stays today, so its links stay too. Fields pointing to it show "Content type no longer exists", and saving keeps the links. Creating the type again with the same slug brings them back.
 
@@ -52,6 +52,7 @@ Primary key: `from_type, from_id, field_key, to_id`. Second index: `to_type, to_
 
 - New links must point to existing entries of the target type. Otherwise the save stops with an error.
 - Links that were already there are accepted unchanged.
+- "Required" is not enforced when the person can't add a link: they lack the capability for the linked type, or that type no longer exists. Otherwise they couldn't save the entry at all.
 - Save the entry and its links in one database transaction. If any part fails, roll back and show an error.
 - `Entries::delete()` and `Entries::delete_many()` remove the links, in the same transaction.
 
@@ -71,6 +72,8 @@ A list page loads its links in one query, then the names in one query per linked
 - All four guards above.
 - The search route refuses people without the capability and returns only ID and name.
 - Without the capability for the linked type, a crafted request can't change links.
+- A required field with no links doesn't block saving for someone without the capability, or when the linked type is gone. It does block everyone else.
+- A type whose first field is a Relationship still has a working edit link in the list.
 - Updating from the previous `DB_VERSION` creates the table; uninstall with "delete data" on removes it.
 - Browser: search, pick two, reorder, save, reopen. Trigger a validation error and check the picks are still there.
 
